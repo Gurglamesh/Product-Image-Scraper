@@ -34,6 +34,12 @@ The extension is built to streamline the workflow for anyone needing to collect 
 ### Comprehensive Scraping
 The extension goes beyond simple `<img>` tags. It scans for images within **`srcset` attributes**, **CSS backgrounds**, **JSON-LD metadata**, and even raw `<script>` tags to find every possible product shot.
 
+It also finds images that are not in the page when you open the popup:
+* **Captured while you browse:** on enabled sites, every image the tab loads is remembered (in memory only, per tab). Click through a gallery, then press **"Sök igen"**, and the large images that loaded show up, marked **Fångad**.
+* **Gallery changes:** images that appear in the gallery after the page has loaded (e.g. when the main image is swapped) are noted with their gallery priority.
+* **Ladda galleriet (load the gallery):** a button in the popup's header that browses the product gallery for you, so the page loads every large image without you clicking. It clicks each thumbnail (or the gallery's "next" button), hovers the main image so zoom images load, steps through the lightbox if one opens, and then puts the gallery back where it was. It only clicks near the main image, never buy/cart buttons, variant swatches or links to other pages, and it blocks navigation and form submits while it runs. Under **Galleri-laddning** you can make it run automatically when the popup opens on a domain, and give CSS selectors for the thumbnails or next button on sites where the automatic detection misses.
+* **Page data:** full-size URLs in the page's own data (Next.js `__NEXT_DATA__`, JSON script tags, Magento gallery data, Shopify product JSON) and in common zoom/lazy-load attributes (`data-zoom-image`, `data-large_image`, `data-srcset`, …), marked **Data**.
+
 ### Smart URL Transformation
 It uses a set of configurable rules to intelligently guess high-resolution image URLs from thumbnails. For example, it can transform `.../product/100x100/image.jpg` into `.../product/1600x900/image.jpg` or remove query parameters like `?w=150`.
 
@@ -43,7 +49,7 @@ All downloaded images are processed for **consistency**. Each image is centered 
 ### Intelligent Filtering & Deduplication
 
 * **Heuristic Background Removal:** An optional feature attempts to automatically remove plain white backgrounds from product shots, making them transparent before placing them on the final white canvas.
-* **Duplicate Detection:** The extension calculates a **hash** of each processed image to avoid saving visually identical duplicates, even if they come from different URLs (e.g., a `.png` and a `.jpg` of the same image).
+* **Duplicate Detection:** "Dölj dubbletter" groups versions of the same picture and shows only the largest. It groups by URL (size suffixes like `_400x400`, `-thumb`, `?w=800`, CDN resize paths and file format are ignored) and by picture content (a small perceptual fingerprint plus colour profile, so a `.jpg` from a different CDN URL still matches, while colour variants of a product stay separate). A **+N** badge shows how many versions were hidden. When saving, a **hash** of each processed image still skips exact duplicates.
 * **Size Filtering:** Users can opt to only see images that meet a minimum size threshold, filtering out small icons and thumbnails.
 
 ### User-Friendly Interface
@@ -62,6 +68,7 @@ The extension only runs on websites you **explicitly enable** it on. This respec
 1.  **Navigate** to a product page on an e-commerce site.
 2.  **Click** the extension icon in your browser's toolbar.
 3.  **Activate the Extension:** In the popup's toolbar, check the box labeled **"Aktivera på [domain name]"** (Enable on...). This only needs to be done once per domain. The popup will then reload and start searching for images.
+    *Tip:* if the large images only appear after clicking through the gallery, press **"Ladda galleriet"** at the top of the popup.
 4.  **Review and Filter:** The popup will display all the images it found. You can use the filter checkboxes at the top to refine the results, such as **"Visa endast stora bilder"** (Show only large images) or **"Dölj dubbletter"** (Hide duplicates).
 5.  **Select Images:** Click on the images you want to download. A blue border and a number will appear, indicating the selection and its order. You can use the **"Markera alla"** (Select All) and **"Avmarkera alla"** (Deselect All) buttons for convenience.
 6.  **Download:** Click the blue **"Spara valda"** (Save Selected) button.

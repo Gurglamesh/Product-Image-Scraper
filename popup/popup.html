@@ -10,7 +10,11 @@
   <div class="topbar">
     <header>
       <h1 id="product"></h1>
-      <button id="themeToggle" type="button" class="icon-btn" aria-label="Växla mörkt läge" title="Växla mörkt läge">🌙</button>
+      <div class="header-actions">
+        <button id="rescanBtn" type="button" title="Sök efter bilder igen utan att stänga, t.ex. efter att du bläddrat i galleriet. Valda bilder behålls.">Sök igen</button>
+        <button id="autoBrowseBtn" type="button" title="Bläddrar igenom produktgalleriet på sidan (miniatyrer, nästa-knapp, zoom och bildvisning) så att alla stora bilder laddas, och återställer sedan sidan. Valda bilder behålls.">Ladda galleriet</button>
+        <button id="themeToggle" type="button" class="icon-btn" aria-label="Växla mörkt läge" title="Växla mörkt läge">🌙</button>
+      </div>
     </header>
 
     <section class="toolbar">
@@ -77,6 +81,23 @@
         </div>
       </div>
     </details>
+    <details>
+      <summary>Galleri-laddning</summary>
+      <div class="settings-content">
+        <label class="checkbox-setting">
+          <input type="checkbox" id="autoBrowseAuto" />
+          Ladda galleriet automatiskt när popupen öppnas på <span class="domainName">domän</span>
+        </label>
+        <label for="recipeThumbs">Miniatyrer på <span class="domainName">domän</span> (CSS-väljare, valfritt – tomt = hitta automatiskt)</label>
+        <input type="text" id="recipeThumbs" class="recipe-input" placeholder="t.ex. .product-thumbs li" />
+        <label for="recipeNext">Nästa-knapp på <span class="domainName">domän</span> (CSS-väljare, valfritt)</label>
+        <input type="text" id="recipeNext" class="recipe-input" placeholder="t.ex. .gallery .swiper-button-next" />
+        <div class="settings-actions">
+          <button id="saveRecipeBtn" type="button">Spara för domänen</button>
+          <span id="recipeStatus"></span>
+        </div>
+      </div>
+    </details>
   </section>
 
   <section id="grid" class="grid"></section>
@@ -84,12 +105,15 @@
   <footer class="footer">
     <div class="footer-left">
       <span id="countFooter" class="inline"></span>
+      <span id="browseStatus" class="inline status" aria-live="polite"></span>
+      <span id="dupeStatus" class="inline status" aria-live="polite"></span>
     </div>
     <div class="footer-right">
       <button id="saveBtnFooter" class="primary" type="button">Spara valda</button>
     </div>
   </footer>
 
+  <script src="../shared/dedupe.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

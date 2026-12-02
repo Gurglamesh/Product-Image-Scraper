@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Product Image Scraper",
-  "version": "0.9.15",
+  "version": "0.9.16",
   "description": "Hittar h\u00f6guppl\u00f6sta produktbilder i gallerier/lightboxar och sparar 2000x2000 JPG.",
   "permissions": [
     "storage",
@@ -26,6 +26,7 @@
   },
   "background": {
     "scripts": [
+      "shared/dedupe.js",
       "background.js"
     ]
   },
