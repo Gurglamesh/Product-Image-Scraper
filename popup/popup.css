@@ -1,16 +1,91 @@
 /* popup.css */
 
-:root { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+:root {
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
 
-body { 
-  margin: 0; 
+  /* ---- Light theme (default) - blue accent ---- */
+  --bg: #ffffff;
+  --bg-alt: #fafafa;
+  --fg: #1a1a1a;
+  --fg-muted: #666666;
+  --border: #e2e2e2;
+  --border-strong: #999999;
+  --item-bg: #f7f7f7;
+  --btn-bg: #f5f5f5;
+  --btn-bg-hover: #eeeeee;
+  --input-bg: #ffffff;
+  --accent: #2563eb;
+  --accent-fg: #ffffff;
+  --accent-shadow: rgba(37, 99, 235, 0.4);
+  --accent-solid: rgba(37, 99, 235, 0.9);
+  --shadow: rgba(0, 0, 0, 0.1);
+}
+
+/* Follow the OS-level preference automatically, unless the user has picked
+   an explicit theme via the toggle (data-theme attribute always wins). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #16171a;
+    --bg-alt: #1e1f23;
+    --fg: #ececec;
+    --fg-muted: #9a9a9a;
+    --border: #33343a;
+    --border-strong: #55565d;
+    --item-bg: #1f2024;
+    --btn-bg: #232428;
+    --btn-bg-hover: #2b2c31;
+    --input-bg: #1c1d21;
+    --accent: #fb923c;
+    --accent-fg: #1a1206;
+    --accent-shadow: rgba(251, 146, 60, 0.45);
+    --accent-solid: rgba(251, 146, 60, 0.92);
+    --shadow: rgba(0, 0, 0, 0.5);
+  }
+}
+
+/* Explicit override from the theme toggle - cool orange accent */
+:root[data-theme="dark"] {
+  --bg: #16171a;
+  --bg-alt: #1e1f23;
+  --fg: #ececec;
+  --fg-muted: #9a9a9a;
+  --border: #33343a;
+  --border-strong: #55565d;
+  --item-bg: #1f2024;
+  --btn-bg: #232428;
+  --btn-bg-hover: #2b2c31;
+  --input-bg: #1c1d21;
+  --accent: #fb923c;
+  --accent-fg: #1a1206;
+  --accent-shadow: rgba(251, 146, 60, 0.45);
+  --accent-solid: rgba(251, 146, 60, 0.92);
+  --shadow: rgba(0, 0, 0, 0.5);
+}
+
+html {
+  color-scheme: light dark;
+  scrollbar-color: var(--border-strong) var(--bg-alt);
+}
+
+body {
+  margin: 0;
   min-width: 800px;
   max-width: 1200px;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+/* Header + toolbar stay pinned while scrolling a long gallery */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--bg);
 }
 
 header {
   padding: 10px 12px;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--border);
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -27,7 +102,25 @@ header button#saveBtn {
   margin-bottom: 2px;
 }
 
-h1 { margin: 0; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+h1 { margin: 0; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--fg); }
+
+.icon-btn {
+  background: var(--btn-bg);
+  border: 1px solid var(--border);
+  color: var(--fg);
+  border-radius: 6px;
+  width: 30px;
+  height: 30px;
+  font-size: 15px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.icon-btn:hover { background: var(--btn-bg-hover); }
 
 .toolbar {
   display: flex;
@@ -36,7 +129,7 @@ h1 { margin: 0; font-size: 14px; font-weight: 600; white-space: nowrap; overflow
   flex-wrap: wrap;
   gap: 12px;
   padding: 8px 12px;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--border);
 }
 
 .toolbar .left, .toolbar .right {
@@ -45,8 +138,8 @@ h1 { margin: 0; font-size: 14px; font-weight: 600; white-space: nowrap; overflow
   gap: 12px;
 }
 
-.toolbar .left button { 
-  margin-right: 6px; 
+.toolbar .left button {
+  margin-right: 6px;
 }
 
 #saveBtn {
@@ -55,7 +148,7 @@ h1 { margin: 0; font-size: 14px; font-weight: 600; white-space: nowrap; overflow
   margin-left: 16px;
 }
 
-.inline { font-size: 12px; margin-left: 10px; white-space: nowrap; }
+.inline { font-size: 12px; margin-left: 10px; white-space: nowrap; color: var(--fg); }
 .inline input { vertical-align: middle; margin-right: 4px; }
 
 label.inline {
@@ -83,15 +176,66 @@ label.inline {
   margin-left: 0;
 }
 
+.subfolder-input {
+  width: 120px;
+  font-size: 12px;
+  padding: 3px 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--input-bg);
+  color: var(--fg);
+}
+
+.settings {
+  border-bottom: 1px solid var(--border);
+}
+
+.settings summary {
+  cursor: pointer;
+  padding: 8px 12px;
+  color: var(--fg);
+  font-size: 12px;
+}
+
+.settings-content {
+  padding: 4px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.settings-content label {
+  font-size: 12px;
+  color: var(--fg-muted);
+}
+
+#selectorsText {
+  background: var(--input-bg);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  padding: 6px 8px;
+}
+
+.settings-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#saveStatus { font-size: 12px; color: var(--accent); }
+
 .grid {
   display: grid;
   /* Använd auto-fit för att få så många kolumner som möjligt med minst 200px bredd */
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: 12px;
   padding: 12px;
-  
+
   /* 🖼️ NYCKELFIX: Tvingar varje rad att vara exakt 200px hög */
-  grid-auto-rows: 140px; 
+  grid-auto-rows: 140px;
 }
 
 /* 🖼️ FIXEN: Gör varje item till en container med fast höjd */
@@ -99,8 +243,8 @@ label.inline {
   position: relative;
   /* Fixerad storlek: Bredd hanteras av grid-template-columns, sätt fast höjd */
   height: 140px; /* <--- Välj din önskade höjd här */
-  background-color: #f7f7f7;
-  border: 1px solid #ddd;
+  background-color: var(--item-bg);
+  border: 1px solid var(--border);
   border-radius: 6px;
   overflow: hidden; /* Dölj eventuellt spill om något går fel */
   cursor: pointer;
@@ -108,12 +252,12 @@ label.inline {
 }
 
 .item:hover {
-  border-color: #999;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border-color: var(--border-strong);
+  box-shadow: 0 2px 8px var(--shadow);
   transform: translateY(-2px);
 }
 
-/* Show overlay on hover */
+/* Show overlay on hover - always dark-on-photo regardless of theme */
 .item::after {
   content: attr(data-filename);
   position: absolute;
@@ -140,34 +284,35 @@ label.inline {
   opacity: 1;
 }
 
-.item input[type="checkbox"] { 
-  position: absolute; 
-  top: 6px; 
-  left: 6px; 
-  z-index: 2; 
-  width: 16px; 
-  height: 16px; 
+.item input[type="checkbox"] {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 2;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
 }
 
 /* 🖼️ FIXEN: Se till att bilden fyller sin container och behåller proportioner */
 .item img {
   width: 100%;    /* Fyller bredden av .item */
   height: 100%;   /* Fyller höjden av .item */
-  
+
   /* NYCKELN: Skalar bilden så att den får plats i containern UTAN att klippas. */
-  object-fit: contain; 
-  
+  object-fit: contain;
+
   /* Centrera bilden i containern */
-  object-position: center; 
-  
+  object-position: center;
+
   /* För att få bort oönskad drag-effekt (valfritt) */
-  pointer-events: none; 
+  pointer-events: none;
 }
 
-/* Styling för valda bilder (kan behållas som de är) */
+/* Styling för valda bilder - blå i ljust läge, orange i mörkt läge */
 .item.selected {
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.4);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-shadow);
 }
 
 /* ---- NYTT: Stil för numreringen ---- */
@@ -176,8 +321,8 @@ label.inline {
   top: 4px;
   right: 5px;
   z-index: 3;
-  background-color: rgba(37, 99, 235, 0.9); /* Blå färg från knappen */
-  color: white;
+  background-color: var(--accent-solid);
+  color: var(--accent-fg);
   font-size: 12px;
   font-weight: bold;
   width: 22px;
@@ -198,14 +343,33 @@ label.inline {
 }
 /* ---- SLUT PÅ NYTT ---- */
 
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
 
-.footer { 
-  display: flex; 
-  align-items: center; 
-  justify-content: space-between; 
-  padding: 10px 12px; 
-  border-top: 1px solid #eee;
-  background-color: #fafafa;
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-top: 1px solid var(--border);
+  background-color: var(--bg-alt);
   position: sticky;
   bottom: 0;
 }
@@ -223,35 +387,40 @@ label.inline {
 #countFooter {
   font-size: 13px;
   font-weight: 500;
-  color: #555;
+  color: var(--fg-muted);
 }
 
 #saveBtnFooter {
   font-weight: 600;
   padding: 8px 16px;
 }
-.primary { background: #2563eb; color: #fff; border: none; padding: 8px 12px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+.primary { background: var(--accent); color: var(--accent-fg); border: none; padding: 8px 12px; border-radius: 6px; font-weight: 600; cursor: pointer; }
 .primary:disabled { opacity: .6; cursor: default; }
 
-.empty { padding: 20px; color: #666; font-size: 13px; text-align: center; }
-button { background: #f5f5f5; border: 1px solid #ddd; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.empty { padding: 20px; color: var(--fg-muted); font-size: 13px; text-align: center; }
+button { background: var(--btn-bg); color: var(--fg); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; cursor: pointer; }
 
 button:not(.primary):hover {
-  background: #eee;
+  background: var(--btn-bg-hover);
 }
 .primary:hover {
   filter: brightness(0.95);
-  color: #fff;
+  color: var(--accent-fg);
 }
 .primary:disabled,
 .primary:disabled:hover {
-  background: #2563eb;
-  color: #fff;
+  background: var(--accent);
+  color: var(--accent-fg);
   opacity: .6;
   cursor: default;
 }
 
 .grid.disabled::before {
   content: "Inte aktiv på denna domän. Slå på 'Aktivera' först.";
-  display: block; padding: 20px; color: #666; text-align: center;
+  display: block; padding: 20px; color: var(--fg-muted); text-align: center;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }

@@ -75,16 +75,20 @@
   const selectAllBtn = document.getElementById('selectAllBtn');
   const deselectAllBtn = document.getElementById('deselectAllBtn');
   const enableDomainCb = document.getElementById('enableDomain');
+  const autoOpenCb = document.getElementById('autoOpenEnabled');
   const domainLabel = document.getElementById('domainLabel');
   const selectorsText = document.getElementById('selectorsText');
   const saveSelectorsBtn = document.getElementById('saveSelectorsBtn');
   const resetSelectorsBtn = document.getElementById('resetSelectorsBtn');
   const saveStatus = document.getElementById('saveStatus');
   const sortBySizeCb = document.getElementById('sortBySize');
+  const downloadSubfolderInput = document.getElementById('downloadSubfolder');
+  const themeToggleBtn = document.getElementById('themeToggle');
 
 
   let ALL_ITEMS = [];
   let SELECTION_ORDER = [];
+  let ACTIVE_TAB_ID = null;
 
   function updateSelectionNumbers() {
     grid.querySelectorAll('.item').forEach(item => {
@@ -119,30 +123,73 @@
     });
   }
 
+  // ---- Tema: ljust läge = blå kant, mörkt läge = orange kant/knappar ----
+  // "themePreference" är 'light' | 'dark' | null. null = följ OS-inställningen
+  // (hanteras av en @media (prefers-color-scheme) i popup.css); en explicit
+  // preferens sätter data-theme och vinner alltid över OS-inställningen.
+  function systemPrefersDark() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  }
+
+  function effectiveTheme(pref) {
+    return (pref === 'light' || pref === 'dark') ? pref : (systemPrefersDark() ? 'dark' : 'light');
+  }
+
+  function applyTheme(pref) {
+    if (pref === 'light' || pref === 'dark') {
+      document.documentElement.setAttribute('data-theme', pref);
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+    const eff = effectiveTheme(pref);
+    themeToggleBtn.textContent = eff === 'dark' ? '☀️' : '🌙';
+    themeToggleBtn.title = eff === 'dark' ? 'Byt till ljust läge' : 'Byt till mörkt läge';
+  }
+
+  async function loadTheme() {
+    const { themePreference } = await storageGet({ themePreference: null });
+    applyTheme(themePreference);
+  }
+
+  themeToggleBtn.addEventListener('click', async () => {
+    const { themePreference } = await storageGet({ themePreference: null });
+    const next = effectiveTheme(themePreference) === 'dark' ? 'light' : 'dark';
+    await B.storage.local.set({ themePreference: next });
+    applyTheme(next);
+  });
+
   async function loadSettings() {
-    const defaults = { 
-      askWhere: false, 
-      removeBgHeuristic: true, 
-      onlyLarge: true, 
-      hideDuplicates: true, 
+    const defaults = {
+      askWhere: false,
+      removeBgHeuristic: true,
+      onlyLarge: true,
+      hideDuplicates: true,
       allowNoExtension: false,
-      sortBySize: false
+      sortBySize: false,
+      autoOpenEnabled: false,
+      downloadSubfolder: 'product-images'
     };
 
     const settings = await storageGet(defaults);
-    
+
     askWhereCb.checked = !!settings.askWhere;
     removeBgCb.checked = settings.removeBgHeuristic !== false;
     onlyLargeCb.checked = settings.onlyLarge !== false;
     hideDuplicatesCb.checked = settings.hideDuplicates !== false;
     allowNoExtensionCb.checked = !!settings.allowNoExtension;
     sortBySizeCb.checked = !!settings.sortBySize;
+    autoOpenCb.checked = !!settings.autoOpenEnabled;
+    downloadSubfolderInput.value = settings.downloadSubfolder || '';
   }
 
   // Spara alla inställningar
   askWhereCb.addEventListener('change', () => B.storage.local.set({ askWhere: askWhereCb.checked }));
   removeBgCb.addEventListener('change', () => B.storage.local.set({ removeBgHeuristic: removeBgCb.checked }));
   allowNoExtensionCb.addEventListener('change', () => B.storage.local.set({ allowNoExtension: allowNoExtensionCb.checked }));
+  autoOpenCb.addEventListener('change', () => B.storage.local.set({ autoOpenEnabled: autoOpenCb.checked }));
+  downloadSubfolderInput.addEventListener('change', () => {
+    B.storage.local.set({ downloadSubfolder: downloadSubfolderInput.value.trim() });
+  });
 
   // Inställningar som kräver att griden ritas om
   onlyLargeCb.addEventListener('change', () => { B.storage.local.set({ onlyLarge: onlyLargeCb.checked }); renderGrid(); });
@@ -453,7 +500,7 @@
       // Logga för debug
       console.log('Skickar bilder i ordning:', selected);
       
-      await B.runtime.sendMessage({ type: 'downloadImages', urls: selected, productName });
+      await B.runtime.sendMessage({ type: 'downloadImages', urls: selected, productName, tabId: ACTIVE_TAB_ID });
       window.close();
     } catch (e) { console.error(e); }
   });
@@ -467,7 +514,7 @@
       
       console.log('Skickar bilder i ordning:', selected);
       
-      await B.runtime.sendMessage({ type: 'downloadImages', urls: selected, productName });
+      await B.runtime.sendMessage({ type: 'downloadImages', urls: selected, productName, tabId: ACTIVE_TAB_ID });
       window.close();
     } catch (e) { console.error(e); }
   });
@@ -561,10 +608,15 @@
 
   async function init() {
     try {
+      await loadTheme();
+      // Bildinsamlingen kan ta en liten stund på tunga sidor - visa en
+      // laddningsindikator direkt så popupen inte ser trasig/tom ut under tiden.
+      grid.innerHTML = '<div class="empty loading"><span class="spinner"></span> Söker efter bilder…</div>';
       await loadSettings();
       await loadCustomSelectors();
       const tab = await getActiveTab();
       if (!tab) { render([], '', false); return; }
+      ACTIVE_TAB_ID = tab.id;
       const url = new URL(tab.url);
       const bdom = baseDomain(url.hostname);
       domainLabel.textContent = bdom;
@@ -593,6 +645,24 @@
       render([], '', false);
     }
   }
+
+  // Kortkommandon: Esc stänger popupen, Ctrl/Cmd+A markerar alla bilder
+  // (men inte när man skriver i ett textfält, för att inte krocka med
+  // textmarkering där).
+  document.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName || '').toLowerCase();
+    const isTyping = tag === 'input' || tag === 'textarea';
+
+    if (e.key === 'Escape') {
+      window.close();
+      return;
+    }
+
+    if (!isTyping && (e.key === 'a' || e.key === 'A') && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      selectAllBtn.click();
+    }
+  });
 
   init();
 })();

@@ -7,51 +7,62 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
 </head>
 <body>
-  <header>
-    <h1 id="product"></h1>
-  </header>
+  <div class="topbar">
+    <header>
+      <h1 id="product"></h1>
+      <button id="themeToggle" type="button" class="icon-btn" aria-label="Växla mörkt läge" title="Växla mörkt läge">🌙</button>
+    </header>
 
-  <section class="toolbar">
-    <div class="left">
-      <button id="selectAllBtn" type="button">Markera alla</button>
-      <button id="deselectAllBtn" type="button">Avmarkera alla</button>
-      <span id="count" class="inline"></span>
-      <label class="inline">
-        <input type="checkbox" id="enableDomain" />
-        Aktivera på <span id="domainLabel">domän</span>
-      </label>
-      <label class="inline">
-        <input type="checkbox" id="askWhere" />
-        Fråga var jag vill spara
-      </label>
-      <button id="saveBtn" class="primary" type="button">Spara valda</button>
-    </div>
+    <section class="toolbar">
+      <div class="left">
+        <button id="selectAllBtn" type="button">Markera alla</button>
+        <button id="deselectAllBtn" type="button">Avmarkera alla</button>
+        <span id="count" class="inline"></span>
+        <label class="inline">
+          <input type="checkbox" id="enableDomain" />
+          Aktivera på <span id="domainLabel">domän</span>
+        </label>
+        <label class="inline">
+          <input type="checkbox" id="autoOpenEnabled" />
+          Öppna popup automatiskt på aktiverade domäner
+        </label>
+      </div>
 
-    <div class="right">
-      <label class="inline">
-        <input type="checkbox" id="onlyLarge" checked />
-        Visa endast stora bilder
-      </label>
-      <label class="inline">
-        <input type="checkbox" id="hideDuplicates" checked />
-        Dölj dubbletter
-      </label>
-      <label class="inline">
-        <input type="checkbox" id="allowNoExtension" />
-        Tillåt bilder utan filändelse
-      </label>
-      <label class="inline">
-        <input type="checkbox" id="removeBgHeuristic" checked />
-        Ta bort bakgrund (heuristik)
-      </label>
-    </div>
-    <div class="sort-row">
-      <label class="inline">
-        <input type="checkbox" id="sortBySize" />
-        Sortera på storlek (störst först)
-      </label>
-    </div>
-  </section>
+      <div class="right">
+        <label class="inline">
+          <input type="checkbox" id="onlyLarge" checked />
+          Visa endast stora bilder
+        </label>
+        <label class="inline">
+          <input type="checkbox" id="hideDuplicates" checked />
+          Dölj dubbletter
+        </label>
+        <label class="inline">
+          <input type="checkbox" id="allowNoExtension" />
+          Tillåt bilder utan filändelse
+        </label>
+        <label class="inline">
+          <input type="checkbox" id="removeBgHeuristic" checked />
+          Ta bort bakgrund (heuristik)
+        </label>
+      </div>
+      <div class="sort-row">
+        <label class="inline">
+          <input type="checkbox" id="sortBySize" />
+          Sortera på storlek (störst först)
+        </label>
+        <label class="inline">
+          <input type="checkbox" id="askWhere" />
+          Fråga var jag vill spara
+        </label>
+        <label class="inline" title="Undermapp i webbläsarens standardmapp för nedladdningar, t.ex. Nedladdningar/product-images/produktnamn">
+          Nedladdningsmapp:
+          <input type="text" id="downloadSubfolder" class="subfolder-input" placeholder="product-images" />
+        </label>
+        <button id="saveBtn" class="primary" type="button">Spara valda</button>
+      </div>
+    </section>
+  </div>
 
   <section class="settings">
     <details>
